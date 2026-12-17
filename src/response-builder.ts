@@ -97,7 +97,10 @@ export function buildHtmlResponse({ matches, originalPath }: BuildArgs): BuildRe
       TIMER_SECONDS: String(timer),
       AUTO_REDIRECT: "true",
       SUGGESTIONS_HTML: renderSuggestions(matches.slice(1)),
-      META_REFRESH: `<meta http-equiv="refresh" content="${timer};url=${redirectUrl}">`,
+      // Inside <noscript> so JS browsers never schedule it. Removing the tag
+      // from the DOM does not cancel an already scheduled refresh, so it raced
+      // the JS timer and left the target page half-loaded (blank).
+      META_REFRESH: `<noscript><meta http-equiv="refresh" content="${timer};url=${redirectUrl}"></noscript>`,
     }),
   };
 }
